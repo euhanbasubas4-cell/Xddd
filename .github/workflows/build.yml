@@ -8,13 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
-      - run: mvn -B clean package
+      - name: Find project and build
+        run: |
+          if [ -z "$(find . -name pom.xml)" ]; then
+            unzip -o CrownHearts-fixed.zip
+          fi
+          POM=$(find . -name pom.xml | head -n 1)
+          mvn -B clean package -f "$POM"
       - uses: actions/upload-artifact@v4
         with:
           name: CrownHearts
-          path: target/*.jar
+          path: '**/target/*.jar'
